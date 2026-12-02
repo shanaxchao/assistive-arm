@@ -1,0 +1,136 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 77;
+	objects = {
+		E422DFAF1CEF894F0047D7A4 /* Project */ = {
+			isa = PBXProject;
+			attributes = { BuildIndependentTargetsInParallel = YES; LastUpgradeCheck = 1600; };
+			buildConfigurationList = E422DFB21CEF894F0047D7A4;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (en, Base);
+			mainGroup = E422DFB01CEF894F0047D7A4;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = E422DFB81CEF894F0047D7A4;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (E422DFB61CEF894F0047D7A4);
+		};
+		E422DFB01CEF894F0047D7A4 /* Files */ = {
+			isa = PBXGroup;
+			children = (E422DFB91CEF894F0047D7A4, E422DFB81CEF894F0047D7A4);
+			sourceTree = "<group>";
+		};
+		E422DFB91CEF894F0047D7A4 /* TrueDepthStreamer */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = TrueDepthStreamer;
+			sourceTree = "<group>";
+		};
+		E422DFB81CEF894F0047D7A4 /* Products */ = {
+			isa = PBXGroup;
+			children = (E422DFB71CEF894F0047D7A4);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		E422DFB71CEF894F0047D7A4 /* TrueDepthStreamer.app */ = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.application;
+			includeInIndex = 0;
+			path = TrueDepthStreamer.app;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		E422DFB61CEF894F0047D7A4 /* TrueDepthStreamer */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E422DFC91CEF894F0047D7A4;
+			buildPhases = (E422DFB31CEF894F0047D7A4);
+			buildRules = ();
+			dependencies = ();
+			fileSystemSynchronizedGroups = (E422DFB91CEF894F0047D7A4);
+			name = TrueDepthStreamer;
+			productName = TrueDepthStreamer;
+			productReference = E422DFB71CEF894F0047D7A4;
+			productType = "com.apple.product-type.application";
+		};
+		E422DFB31CEF894F0047D7A4 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E422DFC71CEF894F0047D7A4 /* Project Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		E422DFC81CEF894F0047D7A4 /* Project Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		E422DFCA1CEF894F0047D7A4 /* Target Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = 94ZJLJB85D;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSCameraUsageDescription = "Use the front camera to preview depth and send RGB frames to your Mac over USB.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				MARKETING_VERSION = 1.3;
+				CURRENT_PROJECT_VERSION = 2;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.example.apple-samplecode.TrueDepthStreamer$(DEVELOPMENT_TEAM)";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		E422DFCB1CEF894F0047D7A4 /* Target Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = 94ZJLJB85D;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSCameraUsageDescription = "Use the front camera to preview depth and send RGB frames to your Mac over USB.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				MARKETING_VERSION = 1.3;
+				CURRENT_PROJECT_VERSION = 2;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.example.apple-samplecode.TrueDepthStreamer$(DEVELOPMENT_TEAM)";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		E422DFB21CEF894F0047D7A4 /* Project configurations */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (E422DFC71CEF894F0047D7A4, E422DFC81CEF894F0047D7A4);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		E422DFC91CEF894F0047D7A4 /* Target configurations */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (E422DFCA1CEF894F0047D7A4, E422DFCB1CEF894F0047D7A4);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+	};
+	rootObject = E422DFAF1CEF894F0047D7A4;
+}

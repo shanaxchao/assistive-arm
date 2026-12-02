@@ -94,13 +94,16 @@ def webcam(camera_index, detect):
         cv2.destroyAllWindows()
 
 
-def main():
+def main(argv=None):
     parser = argparse.ArgumentParser(
         description="Detect text-described objects with Grounding DINO Tiny."
     )
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--image", help="Path to a local image")
     source.add_argument("--camera", type=int, nargs="?", const=0, help="Webcam index (default: 0)")
+    source.add_argument("--iphone", action="store_true", help="TrueDepthStreamer over a USB cable")
+    parser.add_argument("--udid", help="Select a USB device when several are attached")
+    parser.add_argument("--probe", action="store_true", help="Test a USB RGB/depth round trip without loading the model")
     parser.add_argument(
         "--labels", nargs="+", default=["bottle", "toy cube", "cup"],
         help='Object names or phrases, for example: bottle "toy cube" cup',
@@ -111,12 +114,27 @@ def main():
     parser.add_argument(
         "--output", default="detections.jpg", help="Annotated image path (default: detections.jpg)"
     )
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
+    if (args.probe or args.udid) and not args.iphone:
+        parser.error("--probe and --udid require --iphone")
     if not 0 < args.threshold <= 1:
         parser.error("--threshold must be greater than 0 and at most 1")
     labels = [label.strip().rstrip(".").strip().lower() for label in args.labels]
     if not all(labels):
         parser.error("--labels must contain nonempty object names")
+
+    if args.iphone:
+        # Also support launching demo.py directly from its own directory.
+        if not __package__:
+            import sys
+            from pathlib import Path
+            sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+        from vision_pipeline.preview import run
+        try:
+            run(labels, args.threshold, args.udid, args.probe)
+        except (OSError, RuntimeError) as exc:
+            raise SystemExit(str(exc)) from exc
+        return
 
     if args.image is not None:
         frame = cv2.imread(args.image)
