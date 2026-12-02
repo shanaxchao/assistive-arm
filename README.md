@@ -29,8 +29,8 @@ frames. On the Mac, Grounding DINO Tiny detects objects from text prompts
 such as `bottle` or `toy cube`. The Mac sends each detection box back to the
 phone for a camera-axis depth estimate, then displays the result in meters.
 
-Install the Xcode app on a physical TrueDepth iPhone, set up Python on the Mac,
-and run the USB probe. In the preview, press **Space** to freeze a frame and
+After initial setup, connect the iPhone and run `python -m vision_pipeline`
+to launch TrueDepthStreamer and start the Mac preview. Press **Space** to freeze a frame and
 detect objects, **R** to resume, or **Esc** to close.
 [Setup and verification](vision_pipeline/README.md#run)
 

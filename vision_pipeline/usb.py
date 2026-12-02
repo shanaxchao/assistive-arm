@@ -40,7 +40,7 @@ def mux_request(sock, op, **fields):
     return plistlib.loads(bytes(read_exact(sock, size - 16)))
 
 
-def connect_usb(udid=None):
+def select_device(udid=None):
     with closing(mux_socket()) as control:
         listing = mux_request(control, "ListDevices")
     devices = [d for d in listing["DeviceList"]
@@ -51,12 +51,22 @@ def connect_usb(udid=None):
     if len(devices) > 1:
         choices = ", ".join(d["Properties"]["SerialNumber"] for d in devices)
         raise ConnectionError(f"Multiple USB devices. Select one with --udid from {choices}")
+    return devices[0]
+
+
+def connect_device(device):
     sock = mux_socket()
     try:
-        reply = mux_request(sock, "Connect", DeviceID=devices[0]["DeviceID"], PortNumber=socket.htons(PORT))
+        reply = mux_request(sock, "Connect", DeviceID=device["DeviceID"], PortNumber=socket.htons(PORT))
+        if reply.get("MessageType") == "Result" and reply.get("Number") == 3:
+            raise ConnectionRefusedError("TrueDepthStreamer is not listening on the iPhone.")
         if reply.get("Number") != 0 or reply.get("MessageType") != "Result":
             raise ConnectionError(f"USB service unavailable ({reply.get('Number')}). Open TrueDepthStreamer on the iPhone.")
         return sock
     except BaseException:
         sock.close()
         raise
+
+
+def connect_usb(udid=None):
+    return connect_device(select_device(udid))

@@ -1,7 +1,10 @@
 from __future__ import annotations
 
 import multiprocessing
+import signal
+import time
 from concurrent.futures import Future
+from contextlib import contextmanager
 from dataclasses import dataclass
 from itertools import count
 
@@ -9,11 +12,14 @@ import cv2
 import numpy as np
 from PIL import Image, ImageDraw
 
+from .ios_launcher import launch_ios
 from .phone import Frame, Phone, exchange
-from .usb import connect_usb
+from .usb import connect_device, select_device
 
 
 def inference(labels, threshold, channel):
+    # The parent handles Ctrl-C and shuts down this worker.
+    signal.signal(signal.SIGINT, signal.SIG_IGN)
     from .detector import load_detector
 
     try:
@@ -132,10 +138,46 @@ def window_loop(phone, worker, channel):
             frozen = Frozen(shown, next(tokens), phone.request("retain", shown.id))
 
 
-def run(labels, threshold, udid=None, probe=False):
-    with connect_usb(udid) as sock:
-        if probe:
+@contextmanager
+def open_stream(udid, rebuild, timeout=30):
+    device = select_device(udid)
+    sock = None
+    if not rebuild:
+        try:
+            sock = connect_device(device)
+        except ConnectionRefusedError:
+            pass  # The installed app needs to be brought to the foreground.
+
+    if sock is None:
+        launch_ios(device["Properties"]["SerialNumber"], rebuild)
+        print("TrueDepthStreamer launched. Waiting for the camera over USB…", flush=True)
+    deadline = time.monotonic() + timeout
+    while sock is None:
+        try:
+            sock = connect_device(device)
+        except ConnectionRefusedError as exc:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise ConnectionError("TrueDepthStreamer launched, but its USB service did not become ready. "
+                                      "Check camera permission and keep the app in the foreground.") from exc
+            time.sleep(min(0.25, remaining))
+
+    with sock:
+        previous_timeout = sock.gettimeout()
+        sock.settimeout(max(0.001, deadline - time.monotonic()))
+        try:
             frame = exchange(sock, "next")
+        except (OSError, ValueError) as exc:
+            raise ConnectionError(f"Connected to TrueDepthStreamer, but could not receive the first frame ({exc}). "
+                                  "Check the camera preview on the iPhone.") from exc
+        sock.settimeout(previous_timeout)
+        print(f"TrueDepth stream ready (frame {frame.id}).", flush=True)
+        yield sock, frame
+
+
+def run(labels, threshold, udid=None, probe=False, rebuild_ios=False):
+    with open_stream(udid, rebuild_ios) as (sock, frame):
+        if probe:
             h, w = frame.image.shape[:2]
             if not exchange(sock, "retain", id=frame.id):
                 raise ConnectionError("Could not retain the probe frame")
@@ -151,7 +193,7 @@ def run(labels, threshold, udid=None, probe=False):
         worker = ctx.Process(target=inference, args=(labels, threshold, child), daemon=True)
         worker.start()
         child.close()
-        phone = Phone(sock)
+        phone = Phone(sock, frame)
         try:
             window_loop(phone, worker, channel)
         finally:

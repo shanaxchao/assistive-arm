@@ -8,7 +8,8 @@ final class Camera: NSObject, ObservableObject, AVCaptureDataOutputSynchronizerD
 
     // Session control, synchronized capture callbacks and USB requests use one serial queue.
     private let queue = DispatchQueue(label: "TrueDepth.capture", qos: .userInitiated)
-    private lazy var usb = USBPreview(queue: queue)
+    private let imageContext = CIContext()
+    private lazy var usb = USBPreview(queue: queue, context: imageContext)
     private let video = AVCaptureVideoDataOutput()
     private let depth = AVCaptureDepthDataOutput()
     private var session: AVCaptureSession?
@@ -69,7 +70,7 @@ final class Camera: NSObject, ObservableObject, AVCaptureDataOutputSynchronizerD
         video.alwaysDiscardsLateVideoFrames = true
         guard session.canAddOutput(depth) else { throw CaptureError.unavailable }
         session.addOutput(depth)
-        depth.isFilteringEnabled = false
+        depth.isFilteringEnabled = true
 
         let formats = device.activeFormat.supportedDepthDataFormats.filter {
             CMFormatDescriptionGetMediaSubType($0.formatDescription) == kCVPixelFormatType_DepthFloat16
@@ -130,7 +131,9 @@ final class Camera: NSObject, ObservableObject, AVCaptureDataOutputSynchronizerD
         let frame = DepthFrame(id: frameID, rgbWidth: Int(image.extent.width), rgbHeight: Int(image.extent.height),
                                width: w, height: h, meters: meters)
         usb.offer(image: image, frame: frame)
-        if display, let next = DepthPreview(frame: frame) {
+        if display, let rgbPreview = imageContext.createCGImage(image, from: image.extent),
+           let overlay = CreateDepthOverlay(frame.meters, w, h) {
+            let next = DepthPreview(frame: frame, image: rgbPreview, overlay: overlay)
             lastPreviewTime = now
             DispatchQueue.main.async { self.preview = next }
         }

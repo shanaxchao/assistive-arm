@@ -5,7 +5,7 @@ import Network
 /// All methods and callbacks run on the existing serial capture-output queue.
 final class USBPreview {
     private let queue: DispatchQueue
-    private let context = CIContext()
+    private let context: CIContext
     private let colorSpace = CGColorSpace(name: CGColorSpace.sRGB)!
     private var listener: NWListener?
     private var peer: NWConnection?
@@ -13,7 +13,10 @@ final class USBPreview {
     private var recent = [DepthFrame]()
     private var retained: DepthFrame?
 
-    init(queue: DispatchQueue) { self.queue = queue }
+    init(queue: DispatchQueue, context: CIContext) {
+        self.queue = queue
+        self.context = context
+    }
 
     func start() {
         guard listener == nil else { return }

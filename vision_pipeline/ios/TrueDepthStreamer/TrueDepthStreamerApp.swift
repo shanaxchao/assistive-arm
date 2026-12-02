@@ -19,28 +19,7 @@ struct TrueDepthStreamerApp: App {
 struct DepthPreview {
     let frame: DepthFrame
     let image: CGImage
-
-    init?(frame: DepthFrame) {
-        // Downsample the display only. The retained map uses every depth sample.
-        let step = max(1, frame.width / 160)
-        let width = (frame.width + step - 1) / step, height = (frame.height + step - 1) / step
-        var shades = [UInt8]()
-        shades.reserveCapacity(width * height)
-        for y in stride(from: 0, to: frame.height, by: step) {
-            for x in stride(from: 0, to: frame.width, by: step) {
-                let z = frame.meters[y * frame.width + x]
-                shades.append(z.isFinite && z > 0 ? UInt8(255 / (1 + z * z)) : 0)
-            }
-        }
-        guard let provider = CGDataProvider(data: Data(shades) as CFData),
-              let image = CGImage(width: width, height: height, bitsPerComponent: 8, bitsPerPixel: 8,
-                                  bytesPerRow: width, space: CGColorSpaceCreateDeviceGray(),
-                                  bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.none.rawValue),
-                                  provider: provider, decode: nil, shouldInterpolate: false,
-                                  intent: .defaultIntent) else { return nil }
-        self.frame = frame
-        self.image = image
-    }
+    let overlay: CGImage
 
     func distance(at point: CGPoint) -> String {
         let x = min(frame.width - 1, Int(point.x * CGFloat(frame.width)))
@@ -59,8 +38,12 @@ private struct DepthView: View {
             if let preview = camera.preview {
                 Image(decorative: preview.image, scale: 1)
                     .resizable()
-                    .interpolation(.none)
-                    .aspectRatio(CGFloat(preview.frame.width) / CGFloat(preview.frame.height), contentMode: .fit)
+                    .scaledToFit()
+                    .overlay {
+                        Image(decorative: preview.overlay, scale: 1)
+                            .resizable()
+                            .opacity(0.5)
+                    }
                     .overlay(GeometryReader { geometry in
                         Circle().stroke(Color.orange, lineWidth: 2)
                             .frame(width: 15, height: 15)
@@ -72,7 +55,7 @@ private struct DepthView: View {
                             })
                     })
                 Text(preview.distance(at: point)).font(.title.monospacedDigit())
-                Text("Tap the depth image to measure.").font(.footnote)
+                Text("Tap the image to measure depth.").font(.footnote)
             } else {
                 Text(camera.status)
             }

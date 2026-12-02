@@ -56,9 +56,9 @@ def exchange(sock, op, **fields):
 
 
 class Phone:
-    def __init__(self, sock):
+    def __init__(self, sock, first_frame=None):
         self.sock = sock
-        self.latest = None
+        self.latest = first_frame
         self.error = None
         self.commands = queue.Queue()
         self.lock = threading.Lock()
